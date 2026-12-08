@@ -1,0 +1,3 @@
+[build]
+  base = "seach-1-app"
+  command = "npm run build"
