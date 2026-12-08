@@ -1,3 +1,5 @@
+"use client";
+
 import Image from "next/image";
 import {
   ArrowUpRight,
@@ -6,18 +8,10 @@ import {
   ShieldCheck,
   TriangleAlert,
 } from "lucide-react";
-import { connection } from "next/server";
-import type { Metadata } from "next";
-import { createClient as createSupabaseServerClient } from "@/utils/supabase/server";
-import { Suspense } from "react";
+import { useEffect, useState } from "react";
+import { createClient } from "@/utils/supabase/client";
 import CopyAccountNumber from "./copy-account-number";
 import { parseGivingSettings, type GivingSettings } from "@/lib/giving-settings";
-
-export const metadata: Metadata = {
-  title: "Giving & Tithes | Seach Apostolic Church",
-  description:
-    "Support the ministry of Seach Apostolic Church through secure giving options.",
-};
 
 type GivingResult = {
   settings: GivingSettings | null;
@@ -25,12 +19,8 @@ type GivingResult = {
 };
 
 async function fetchGivingSettings(): Promise<GivingResult> {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseKey =
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-
-  if (!supabaseUrl || !supabaseKey) {
+  const supabase = createClient();
+  if (!supabase) {
     return {
       settings: null,
       error:
@@ -38,7 +28,6 @@ async function fetchGivingSettings(): Promise<GivingResult> {
     };
   }
 
-  const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("giving_settings")
     .select("*")
@@ -119,9 +108,48 @@ function QrPaymentCard({
   );
 }
 
-async function GivingPageContent() {
-  await connection();
-  const { settings, error } = await fetchGivingSettings();
+function GivingPageContent() {
+  const [result, setResult] = useState<GivingResult>({
+    settings: null,
+    error: null,
+  });
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadSettings() {
+      try {
+        const nextResult = await fetchGivingSettings();
+        if (active) {
+          setResult(nextResult);
+        }
+      } catch (error) {
+        console.error("Unexpected error loading public giving settings.", error);
+        if (active) {
+          setResult({
+            settings: null,
+            error: "Giving details could not be loaded. Please try again later.",
+          });
+        }
+      } finally {
+        if (active) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    void loadSettings();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  if (isLoading) {
+    return <GivingPageLoading />;
+  }
+
+  const { settings, error } = result;
   const payfastUrl =
     settings?.payfast_url && isHttpsUrl(settings.payfast_url)
       ? settings.payfast_url
@@ -279,9 +307,5 @@ function GivingPageLoading() {
 }
 
 export default function GivingPage() {
-  return (
-    <Suspense fallback={<GivingPageLoading />}>
-      <GivingPageContent />
-    </Suspense>
-  );
+  return <GivingPageContent />;
 }

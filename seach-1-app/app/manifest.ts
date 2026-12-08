@@ -1,4 +1,7 @@
 import type { MetadataRoute } from "next";
+import { withBasePath } from "@/lib/site-path";
+
+export const dynamic = "force-static";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -9,19 +12,19 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: "#1e3a8a",
     icons: [
       {
-        src: "/icons/church-icon-192.png",
+        src: withBasePath("/icons/church-icon-192.png"),
         sizes: "192x192",
         type: "image/png",
         purpose: "any",
       },
       {
-        src: "/icons/church-icon-512.png",
+        src: withBasePath("/icons/church-icon-512.png"),
         sizes: "512x512",
         type: "image/png",
         purpose: "any",
       },
       {
-        src: "/icons/church-icon-512-maskable.png",
+        src: withBasePath("/icons/church-icon-512-maskable.png"),
         sizes: "512x512",
         type: "image/png",
         purpose: "maskable",

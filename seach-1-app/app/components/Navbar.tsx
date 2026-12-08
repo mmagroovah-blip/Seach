@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { withBasePath } from "@/lib/site-path";
 
 const navigation = [
   { href: "/", label: "Home" },
@@ -20,7 +21,7 @@ export default function Navbar() {
             aria-label="Seach Apostolic Church home"
           >
             <Image
-              src="/icons/church-icon-192.png"
+              src={withBasePath("/icons/church-icon-192.png")}
               alt=""
               width={44}
               height={44}

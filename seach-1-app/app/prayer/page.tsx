@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import PrayerRequestPage from "../prayer-request/page";
 
 export default function PrayerAliasPage() {
-  redirect("/prayer-request");
+  return <PrayerRequestPage />;
 }

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { withBasePath } from "@/lib/site-path";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -58,7 +59,7 @@ export default function Home() {
         <div>
           <div className="mb-7 flex items-center gap-4">
             <Image
-              src="/icons/church-icon-192.png"
+              src={withBasePath("/icons/church-icon-192.png")}
               alt="Seach Apostolic Church logo"
               width={72}
               height={72}
